@@ -1,0 +1,494 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     String                   @id @default(cuid())
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  email                  String                   @unique
+  password               String
+  role                   String
+  name                   String
+  phone                  String                   @default("")
+  photo                  String                   @default("")
+  verified               Boolean                  @default(false)
+  state                  String                   @default("ACTIVE")
+  notify                 Boolean                  @default(true)
+  deletion               Boolean                  @default(false)
+  refreshToken           RefreshToken[]
+  emailVerificationToken EmailVerificationToken[]
+  passwordResetToken     PasswordResetToken[]
+  address                Address[]
+  restaurantOwner        RestaurantOwner?
+  cart                   Cart?
+  deliveryPartner        DeliveryPartner?
+  order                  Order[]
+  redemption             Redemption[]
+  review                 Review[]
+  favourite              Favourite[]
+  notification           Notification[]
+  ticket                 Ticket[]
+  auditLog               AuditLog[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hash      String   @unique
+  expires   DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hash      String   @unique
+  expires   DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  hash      String   @unique
+  expires   DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  label     String
+  line      String
+  lat       Float
+  lng       Float
+  phone     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model RestaurantOwner {
+  id         String       @id @default(cuid())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  userId     String       @unique
+  user       User         @relation(fields: [userId], references: [id])
+  restaurant Restaurant[]
+
+  @@index([userId])
+}
+
+model Restaurant {
+  id        String          @id @default(cuid())
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  name      String
+  image     String
+  cuisine   String
+  line      String
+  lat       Float
+  lng       Float
+  radius    Int             @default(12)
+  eta       Int
+  cost      Int
+  rating    Float           @default(0)
+  open      Boolean         @default(true)
+  approved  Boolean         @default(false)
+  offer     String          @default("")
+  ownerId   String
+  owner     RestaurantOwner @relation(fields: [ownerId], references: [id])
+  hours     Hours?
+  menuItem  MenuItem[]
+  order     Order[]
+  review    Review[]
+  favourite Favourite[]
+
+  @@index([lat, lng])
+  @@index([ownerId])
+}
+
+model Hours {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  start        Int
+  end          Int
+  restaurantId String     @unique
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@index([restaurantId])
+}
+
+model FoodCategory {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  name      String     @unique
+  image     String
+  menuItem  MenuItem[]
+}
+
+model MenuItem {
+  id           String       @id @default(cuid())
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  name         String
+  image        String
+  description  String
+  price        Int
+  discount     Int          @default(0)
+  veg          Boolean
+  available    Boolean      @default(true)
+  archived     Boolean      @default(false)
+  categoryId   String
+  category     FoodCategory @relation(fields: [categoryId], references: [id])
+  restaurantId String
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id])
+  option       Option[]
+  cartItem     CartItem[]
+  orderItem    OrderItem[]
+
+  @@index([categoryId])
+  @@index([restaurantId])
+}
+
+model Option {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  name      String
+  price     Int
+  active    Boolean     @default(true)
+  itemId    String
+  item      MenuItem    @relation(fields: [itemId], references: [id])
+  cartItem  CartItem[]
+  orderItem OrderItem[]
+
+  @@index([itemId])
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  code      String     @default("")
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id])
+  cartItem  CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  qty       Int
+  note      String   @default("")
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id])
+  itemId    String
+  item      MenuItem @relation(fields: [itemId], references: [id])
+  optionId  String?
+  option    Option?  @relation(fields: [optionId], references: [id])
+
+  @@index([cartId])
+  @@index([itemId])
+  @@index([optionId])
+}
+
+model Coupon {
+  id         String       @id @default(cuid())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  code       String       @unique
+  percent    Int
+  cap        Int
+  minimum    Int
+  limit      Int
+  active     Boolean      @default(true)
+  redemption Redemption[]
+}
+
+model DeliveryPartner {
+  id         String       @id @default(cuid())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  online     Boolean      @default(false)
+  userId     String       @unique
+  user       User         @relation(fields: [userId], references: [id])
+  order      Order[]
+  assignment Assignment[]
+  earning    Earning[]
+
+  @@index([userId])
+}
+
+model Order {
+  id           String           @id @default(cuid())
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  key          String
+  status       String
+  subtotal     Int
+  discount     Int
+  tax          Int
+  fee          Int
+  total        Int
+  commission   Int
+  method       String
+  address      String
+  phone        String
+  lat          Float
+  lng          Float
+  distance     Float
+  eta          Int
+  note         String
+  restaurantId String
+  restaurant   Restaurant       @relation(fields: [restaurantId], references: [id])
+  userId       String
+  user         User             @relation(fields: [userId], references: [id])
+  partnerId    String?
+  partner      DeliveryPartner? @relation(fields: [partnerId], references: [id])
+  orderItem    OrderItem[]
+  history      History[]
+  payment      Payment?
+  assignment   Assignment[]
+  location     Location?
+  redemption   Redemption?
+  review       Review?
+  ticket       Ticket[]
+  earning      Earning?
+
+  @@unique([userId, key])
+  @@index([status, createdAt])
+  @@index([restaurantId])
+  @@index([userId])
+  @@index([partnerId])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String
+  price     Int
+  qty       Int
+  note      String
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  itemId    String
+  item      MenuItem @relation(fields: [itemId], references: [id])
+  optionId  String?
+  option    Option?  @relation(fields: [optionId], references: [id])
+
+  @@index([orderId])
+  @@index([itemId])
+  @@index([optionId])
+}
+
+model History {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status    String
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  status      String
+  gateway     String?  @unique
+  transaction String?  @unique
+  amount      Int
+  orderId     String   @unique
+  order       Order    @relation(fields: [orderId], references: [id])
+  refund      Refund[]
+
+  @@index([orderId])
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  event     String   @unique
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  amount    Int
+  status    String
+  reference String?  @unique
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+model Assignment {
+  id        String          @id @default(cuid())
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  accepted  Boolean
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id])
+  partnerId String
+  partner   DeliveryPartner @relation(fields: [partnerId], references: [id])
+
+  @@unique([orderId, partnerId])
+  @@index([orderId])
+  @@index([partnerId])
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lat       Float
+  lng       Float
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+model Redemption {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, couponId])
+  @@index([orderId])
+  @@index([couponId])
+  @@index([userId])
+}
+
+model Review {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  stars        Int
+  text         String
+  orderId      String     @unique
+  order        Order      @relation(fields: [orderId], references: [id])
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([restaurantId])
+}
+
+model Favourite {
+  id           String     @id @default(cuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@unique([userId, restaurantId])
+  @@index([userId])
+  @@index([restaurantId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  text      String
+  read      Boolean  @default(false)
+  event     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Ticket {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  text      String
+  reply     String   @default("")
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([orderId])
+  @@index([userId])
+}
+
+model Earning {
+  id        String          @id @default(cuid())
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  amount    Int
+  partnerId String
+  partner   DeliveryPartner @relation(fields: [partnerId], references: [id])
+  orderId   String          @unique
+  order     Order           @relation(fields: [orderId], references: [id])
+
+  @@index([partnerId])
+  @@index([orderId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  action    String
+  target    String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Settings {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  fee        Int
+  commission Int
+  banner     String
+}

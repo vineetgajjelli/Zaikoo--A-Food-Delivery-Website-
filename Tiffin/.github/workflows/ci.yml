@@ -1,0 +1,21 @@
+name: Check
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run setup && docker compose up -d --wait db redis
+      - run: npm run db && npm run seed && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm start -w backend &
+          npm start -w frontend &
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://localhost:4000/ready
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://localhost:3000/login -o /dev/null
+          npm test
+          npm run e2e

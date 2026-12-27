@@ -1,0 +1,14 @@
+.env
+.env.local
+node_modules
+.next
+coverage
+test-results
+playwright-report
+*.log
+node_modules
+
+**/.env
+**/.env.local
+**/node_modules
+**/.next

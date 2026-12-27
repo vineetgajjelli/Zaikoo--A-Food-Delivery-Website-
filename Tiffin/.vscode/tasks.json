@@ -1,0 +1,72 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Zaikoo: Install",
+      "type": "shell",
+      "command": "npm ci",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Configure",
+      "type": "shell",
+      "command": "npm run setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Start database and Redis",
+      "type": "shell",
+      "command": "docker compose up -d --wait db redis",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Migrate",
+      "type": "shell",
+      "command": "npm run db",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Seed demo",
+      "type": "shell",
+      "command": "npm run seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Run website and API",
+      "type": "shell",
+      "command": "npm run dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Build",
+      "type": "shell",
+      "command": "npm run build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: API tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: Browser tests",
+      "type": "shell",
+      "command": "npm run e2e",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zaikoo: First run",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Zaikoo: Install",
+        "Zaikoo: Configure",
+        "Zaikoo: Start database and Redis",
+        "Zaikoo: Migrate",
+        "Zaikoo: Seed demo",
+        "Zaikoo: Run website and API"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

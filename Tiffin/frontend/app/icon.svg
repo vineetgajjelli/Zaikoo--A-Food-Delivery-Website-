@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pepper" x2=".45" y2="1">
+      <stop stop-color="#ff762d"/>
+      <stop offset="1" stop-color="#ef3218"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#pepper)" d="M4 46C24 47 19 17 37 14C56 10 64 29 53 45C43 60 16 64 3 50Q0 46 4 46Z"/>
+  <path fill="#18a460" d="M39 13Q40 3 52 2C57 1 58 8 53 9Q47 9 46 14Q55 14 59 23Q51 23 46 20Q43 24 36 25L37 19Q32 21 26 20Q30 13 39 13Z"/>
+  <g fill="#40191a"><ellipse cx="31" cy="33" rx="2.6" ry="3.6"/><ellipse cx="48" cy="31" rx="2.6" ry="3.6"/></g>
+  <path d="M34 41Q40 48 46 39" stroke="#40191a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M17 53Q23 53 28 50" stroke="#ffb66c" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
